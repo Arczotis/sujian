@@ -24,7 +24,13 @@
 
 ## 安装
 
-暂时只提供源码，在自己的 Mac 上构建即可。需要 macOS 15 或更新版本、Xcode 命令行工具（`xcode-select --install`）和 Node.js。
+在 [Releases](https://github.com/Arczotis/sujian/releases/latest) 下载 `.dmg`，打开后把「素笺」拖进「应用程序」。需要 macOS 15 或更新版本。
+
+安装包没有苹果开发者签名，**第一次打开会被系统拦下**：先双击一次，在提示框里点「完成」，再到「系统设置 → 隐私与安全性」底部点「仍要打开」。只需一次。
+
+### 自行构建
+
+需要 Xcode 命令行工具（`xcode-select --install`）和 Node.js。自己构建的版本不会被拦。
 
 ```bash
 git clone https://github.com/Arczotis/sujian.git
@@ -32,6 +38,8 @@ cd sujian
 ./build.sh
 ditto dist/素笺.app /Applications/素笺.app
 ```
+
+`./build.sh dmg` 生成安装包。
 
 想让 `.md` 默认用它打开：菜单栏「素笺 → 设为默认 Markdown 应用…」。
 
@@ -60,7 +68,7 @@ ditto dist/素笺.app /Applications/素笺.app
 
 ## 致谢
 
-编辑内核建立在 [CodeMirror](https://codemirror.net)、[Lezer](https://lezer.codemirror.net)、[KaTeX](https://katex.org)、[Mermaid](https://mermaid.js.org) 与 [DOMPurify](https://github.com/cure53/DOMPurify) 之上，各自遵循其许可证。
+编辑内核建立在 [CodeMirror](https://codemirror.net)、[Lezer](https://lezer.codemirror.net)、[KaTeX](https://katex.org)、[Mermaid](https://mermaid.js.org) 与 [DOMPurify](https://github.com/cure53/DOMPurify) 之上，各自遵循其许可证；完整清单随应用附在 `Contents/Resources/THIRD-PARTY-LICENSES.txt`。
 
 ## 许可证
 
