@@ -1,0 +1,166 @@
+/* 素笺 —— 月白为纸，墨为字，一点朱砂。 */
+:root {
+  --fs: 16px; --lh: 1.85; --measure: 44em; --step: calc(var(--fs) * 1.7);
+  --paper: #fbfcfc; --ink: #23282b; --ink-2: #5d666b; --ink-3: #929b9f; --ink-4: #c3cacc; --line: #e4e9e9;
+  --wash: rgba(48, 78, 84, .05); --wash-solid: #f1f5f5; --select: rgba(96, 140, 150, .2);
+  --cinnabar: #c03f2c; --cinnabar-soft: rgba(192, 63, 44, .32); --marker: rgba(226, 196, 92, .36);
+  --c-kw: #2f6283; --c-str: #4b7a55; --c-num: #a3622a; --c-fn: #23282b; --c-ty: #76588a; --c-del: #a8483a;
+  --sans: -apple-system, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  --serif: "New York", "Iowan Old Style", "Songti SC", ui-serif, serif;
+  --mono: "SF Mono", ui-monospace, Menlo, "PingFang SC", monospace;
+  --body: var(--sans); --head: var(--sans); --hw: 600;
+}
+:root[data-face="serif"] { --body: "Charter", "Songti SC", serif; --head: "Charter", "Songti SC", serif; --hw: 700; --lh: 1.9 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17191a; --ink: #d3d7d6; --ink-2: #9ba3a5; --ink-3: #6d7679; --ink-4: #474e51; --line: #2a2f31;
+    --wash: rgba(190, 220, 225, .055); --wash-solid: #202425; --select: rgba(120, 170, 182, .26);
+    --cinnabar: #e2705a; --cinnabar-soft: rgba(226, 112, 90, .42); --marker: rgba(214, 178, 80, .26);
+    --c-kw: #86b4d0; --c-str: #94bd98; --c-num: #d6a273; --c-fn: #e3e6e5; --c-ty: #bba3cb; --c-del: #dc8d80;
+  }
+}
+* { box-sizing: border-box }
+html, body { height: 100%; margin: 0; background: var(--paper); color: var(--ink); overflow: hidden }
+body { font: var(--fs)/var(--lh) var(--body); text-autospace: normal; text-spacing-trim: normal; -webkit-font-smoothing: antialiased; font-variant-ligatures: common-ligatures; display: flex }
+#editor { flex: 1; min-width: 0; height: 100%; position: relative }
+#editor::before { content: ""; position: absolute; inset: 0 12px auto 0; height: 22px; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .2s; background: linear-gradient(var(--paper), transparent) }
+.sj-scrolled #editor::before { opacity: 1 }
+
+.cm-editor { height: 100%; outline: none !important; background: none }
+.cm-editor .cm-scroller { font: inherit; line-height: var(--lh); overflow: auto; scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color .3s }
+.cm-editor .cm-scroller:hover { scrollbar-color: var(--ink-4) transparent }
+.cm-editor .cm-content { max-width: calc(var(--measure) + 144px); min-width: 0; margin: 0 auto; padding: 28px 72px 38vh; caret-color: transparent; flex: 1 1 auto; font-family: inherit }
+.cm-editor .cm-line { padding: 0 }
+.cm-editor .cm-cursor, .cm-editor .cm-dropCursor { border-left: 2px solid var(--cinnabar); margin-left: -1px; border-radius: 1px }
+.cm-editor .cm-selectionLayer .cm-selectionBackground, .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--select) }
+::selection { background: var(--select) }
+.cm-editor .cm-placeholder { color: var(--ink-4) }
+
+/* —— 行 —— */
+.cm-line.sj-in { padding-left: calc(var(--l) * var(--step) + var(--q) * var(--step) * .8) }
+.cm-line.sj-blank { line-height: 1.05 } .cm-line.sj-blank.sj-tight { line-height: .55 }
+.cm-line.sj-li { text-indent: calc(var(--step) * -1); padding-top: .12em; padding-bottom: .12em }
+.sj-li > * { text-indent: 0 }
+.sj-marker { display: inline-block; width: var(--step); text-indent: 0; color: var(--ink-3); user-select: none }
+.sj-ordered { font-variant-numeric: tabular-nums; min-width: var(--step); width: auto; padding-right: .45em; text-align: right; font-size: .94em }
+.sj-ordered > span { display: inline-block; min-width: calc(var(--step) - .5em); text-align: right }
+.sj-bullet1, .sj-bullet2, .sj-bullet3 { position: relative; height: 1em }
+:is(.sj-bullet1, .sj-bullet2, .sj-bullet3) > span { position: absolute; left: calc(var(--step) - 1.02em); top: .5em; width: .3em; height: .3em; border-radius: 50%; background: var(--ink-2) }
+.sj-bullet2 > span { background: none; box-shadow: inset 0 0 0 1.2px var(--ink-3) }
+.sj-bullet3 > span { height: 1.5px; width: .42em; border-radius: 0; top: .62em; background: var(--ink-3) }
+.sj-task .sj-box { position: relative; display: inline-block; width: 1em; height: 1em; margin-left: calc(var(--step) - 1.5em); vertical-align: -.13em; border: 1.3px solid var(--ink-4); border-radius: .28em; cursor: default; transition: background .15s, border-color .15s }
+.sj-task .sj-box:hover { border-color: var(--ink-3) }
+.sj-task.sj-on .sj-box { background: var(--ink-3); border-color: var(--ink-3) }
+.sj-task.sj-on .sj-box::after { content: ""; position: absolute; left: .27em; top: .08em; width: .22em; height: .46em; border: solid var(--paper); border-width: 0 1.6px 1.6px 0; transform: rotate(42deg) }
+.sj-done { color: var(--ink-3) }
+
+/* —— 标题 —— */
+.cm-line.sj-h { font-family: var(--head); font-weight: var(--hw); line-height: 1.4; color: var(--ink) }
+.cm-line.sj-h1 { font-size: 1.95em; letter-spacing: -.005em; line-height: 1.32; padding-top: .1em; padding-bottom: .22em }
+.cm-line.sj-h2 { font-size: 1.44em; padding-top: 1.05em; padding-bottom: .1em }
+.cm-line.sj-h3 { font-size: 1.19em; padding-top: .8em }
+.cm-line.sj-h4 { font-size: 1.03em; padding-top: .7em }
+.cm-line.sj-h5 { font-size: .94em; padding-top: .6em; color: var(--ink-2) }
+.cm-line.sj-h6 { font-size: .88em; padding-top: .6em; color: var(--ink-3) }
+.sj-hash { display: inline-block; white-space: pre; text-align: right; text-indent: 0; color: var(--ink-4); font-weight: 400; font-family: var(--mono); letter-spacing: -.12em; overflow: visible; --w: 1.3em; width: var(--w); margin-left: calc(var(--w) * -1); direction: ltr }
+.sj-hash * { color: inherit !important }
+.sj-hash1 { font-size: .62em; --w: 1.7em } .sj-hash2 { font-size: .7em; --w: 2.3em } .sj-hash3 { font-size: .76em; --w: 2.8em } .sj-hash4 { font-size: .74em; --w: 3.4em } .sj-hash5 { font-size: .7em; --w: 4em } .sj-hash6 { font-size: .66em; --w: 4.6em }
+.cm-line.sj-setext { line-height: .5; font-size: 12px; color: transparent } .cm-line.sj-setext.sj-on { color: var(--ink-4) }
+
+.cm-line.sj-setext * { color: inherit }
+
+/* —— 行内 —— */
+.sj-gone { display: none }
+.sj-strong { font-weight: 620 } [data-face="serif"] .sj-strong { font-weight: 700 }
+.sj-em { font-style: italic } .sj-del { text-decoration: line-through; text-decoration-color: var(--ink-3); color: var(--ink-2) }
+.sj-u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em }
+.sj-mark, mark { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 92%, transparent 92%); color: inherit; border-radius: 2px }
+.sj-code, .sj-table code { font-family: var(--mono); font-size: .86em; background: var(--wash); border-radius: .32em; padding: .16em .36em; text-autospace: no-autospace; -webkit-box-decoration-break: clone; box-decoration-break: clone }
+.sj-kbd, kbd { font-family: var(--sans); font-size: .8em; padding: .14em .5em; border-radius: .36em; background: var(--paper); box-shadow: 0 0 0 1px var(--line), 0 1.5px 0 0 var(--line); color: var(--ink-2) }
+.sj-sub, .sj-sup { font-size: .75em } .sj-sub { vertical-align: sub } .sj-sup { vertical-align: super } .sj-small { font-size: .86em }
+.sj-link { color: var(--ink); text-decoration: underline; text-decoration-color: var(--cinnabar-soft); text-decoration-thickness: 1.2px; text-underline-offset: .26em; transition: text-decoration-color .15s }
+.sj-link:hover { text-decoration-color: var(--cinnabar) } .sj-cmd .sj-link { cursor: pointer }
+.sj-url { word-break: break-all }
+.sj-syntax, .sj-syntax * { color: var(--ink-4) !important; font-weight: 400; text-decoration: none; font-style: normal }
+.sj-comment { color: var(--ink-4) } .sj-tex { font-family: var(--mono); font-size: .88em; color: var(--c-ty) }
+.sj-fn { font-size: .72em; vertical-align: super; color: var(--cinnabar); line-height: 0; padding: 0 .1em } .sj-cmd .sj-fn { cursor: pointer }
+.cm-line.sj-footnote { font-size: .88em; color: var(--ink-2) } .sj-fn-label { color: var(--ink-3); margin-right: .3em }
+.cm-line.sj-linkref, .cm-line.sj-rawhtml { font-size: .82em; color: var(--ink-3); font-family: var(--mono) }
+.sj-imath { cursor: text } .katex { font-size: 1.08em }
+
+/* —— 引用与提示 —— */
+.cm-line.sj-quote { color: var(--ink-2); background: linear-gradient(var(--bar, var(--line)), var(--bar, var(--line))) no-repeat calc(var(--qx) * var(--step)) 0 / 2.5px 100% }
+.cm-line.sj-quote.sj-q2 { background: linear-gradient(var(--line), var(--line)) no-repeat 0 0 / 2.5px 100%, linear-gradient(var(--line), var(--line)) no-repeat calc(var(--step) * .8) 0 / 2.5px 100% }
+.sj-alert { --hue: var(--c-kw); --bar: var(--hue) } .cm-line.sj-alert { color: var(--ink) }
+.sj-alert-tip { --hue: var(--c-str) } .sj-alert-important { --hue: var(--c-ty) } .sj-alert-warning { --hue: var(--c-num) } .sj-alert-caution { --hue: var(--cinnabar) }
+.sj-alert-title { font-weight: 600; font-size: .9em; color: var(--hue); letter-spacing: .06em }
+
+/* —— 分隔线 —— */
+.cm-line.sj-hr-line { text-align: center } .sj-hr { display: inline-block; width: 100%; height: 1px; background: var(--line); vertical-align: middle }
+
+/* —— 代码 —— */
+.cm-line.sj-pre, .cm-line.sj-fm { font-family: var(--mono); font-size: calc(var(--fs) * .84); line-height: 1.7; background: var(--wash); padding-left: 20px; padding-right: 20px; margin-left: calc(var(--l, 0) * var(--step) + var(--q, 0) * var(--step) * .8); tab-size: 4; text-autospace: no-autospace; font-variant-ligatures: none; color: var(--ink) }
+.cm-line.sj-pre.sj-first, .cm-line.sj-fm.sj-first { border-radius: 9px 9px 0 0; position: relative } .cm-line.sj-pre.sj-last, .cm-line.sj-fm.sj-last { border-radius: 0 0 9px 9px }
+.cm-line.sj-pre.sj-first.sj-last { border-radius: 9px }
+.cm-line.sj-fence { font-size: calc(var(--fs) * .72); line-height: 2.1; height: 2.1em; overflow: hidden } .cm-line.sj-fence.sj-last { line-height: 1.5; height: 1.5em }
+.cm-line.sj-indented.sj-first { padding-top: 10px } .cm-line.sj-indented.sj-last { padding-bottom: 10px }
+.sj-code-head { position: absolute; right: 14px; top: 0; font-family: var(--sans); color: var(--ink-3); user-select: none; height: 100% }
+.sj-lang { transition: opacity .15s } .sj-first:hover .sj-lang { opacity: 0 }
+.sj-copy { position: absolute; right: 0; top: 0; white-space: nowrap; font: inherit; color: var(--ink-2); background: none; border: 0; padding: 0; opacity: 0; transition: opacity .15s; cursor: default } .sj-first:hover .sj-copy, .sj-copy:hover { opacity: 1 }
+.c-kw { color: var(--c-kw) } .c-str { color: var(--c-str) } .c-com { color: var(--ink-3) } .c-num { color: var(--c-num) } .c-fn { color: var(--c-fn); font-weight: 500 } .c-ty { color: var(--c-ty) } .c-pr { color: var(--ink) } .c-pn { color: var(--ink-2) } .c-del { color: var(--c-del) }
+.cm-line.sj-fm { color: var(--ink-2); font-size: calc(var(--fs) * .8) } .sj-fm-key { color: var(--ink-3) }
+
+/* —— 表格 —— */
+.sj-table { position: relative; padding: 6px 0 14px }
+.sj-table-scroll { overflow-x: auto; scrollbar-width: none }
+.sj-table table { border-collapse: collapse; min-width: 100%; font-size: .93em; line-height: 1.6; font-variant-numeric: tabular-nums }
+.sj-table th, .sj-table td { padding: .5em .9em; min-width: 3.6em; text-align: left; vertical-align: top; outline: none; border-bottom: 1px solid var(--line); caret-color: var(--cinnabar); transition: background .12s; white-space: pre-wrap; overflow-wrap: break-word }
+.sj-table :is(th, td):first-child { padding-left: .15em } .sj-table :is(th, td):focus { background: var(--wash); border-radius: 4px 4px 0 0 }
+.sj-table th { font-weight: 600; color: var(--ink-2); font-size: .94em; border-bottom: 1.5px solid var(--ink-4) }
+.sj-table tbody tr:last-child td { border-bottom-color: var(--ink-4) } .sj-table img { max-width: 240px; max-height: 160px; vertical-align: middle }
+.cm-editor .cm-content .sj-table :is(td, th):focus { caret-color: var(--cinnabar) !important }
+.sj-table strong { font-weight: 620 }
+.sj-add { position: absolute; border: 0; padding: 0; background: none; opacity: 0; transition: opacity .15s; cursor: default } .sj-table:hover .sj-add { opacity: 1 }
+.sj-add::before { content: ""; position: absolute; background: var(--line); border-radius: 2px; transition: background .15s } .sj-add:hover::before { background: var(--cinnabar) }
+.sj-add-row { left: 0; right: 0; bottom: 0; height: 12px } .sj-add-row::before { height: 2.5px; width: 34px; left: calc(50% - 17px); top: 5px }
+.sj-add-col { top: 6px; bottom: 14px; right: -16px; width: 14px } .sj-add-col::before { width: 2.5px; height: 24px; top: calc(50% - 12px); left: 6px }
+
+/* —— 图、公式、图表 —— */
+.sj-image img { max-width: 100%; vertical-align: middle; border-radius: 6px } .sj-image.sj-solo { display: block; text-align: center; padding: .3em 0 }
+.sj-image:not(.sj-solo) img { border-radius: 3px }
+.sj-broken { display: inline-block; font-size: .84em; color: var(--ink-3); background: var(--wash); border-radius: 6px; padding: .3em .9em } .sj-broken.sj-solo { padding: 1.4em }
+.sj-math { padding: .7em 0; text-align: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none } .sj-math .katex-display { margin: 0 }
+.sj-mermaid { padding: 12px 0; text-align: center } .sj-mermaid svg { max-width: 100%; height: auto }
+.sj-preview { margin: 0; padding-top: 14px } .sj-empty { color: var(--ink-4); font-size: .9em } .sj-error { color: var(--c-del); font: 12.5px/1.6 var(--mono); text-align: left; white-space: pre-wrap }
+.sj-html { overflow-wrap: break-word } .sj-html > :first-child { margin-top: 0 } .sj-html > :last-child { margin-bottom: 0 } .sj-html img { max-width: 100%; vertical-align: middle; border-radius: 4px }
+.sj-html summary { cursor: default } .sj-html a { color: inherit; text-decoration-color: var(--cinnabar-soft); text-underline-offset: .26em } .sj-html :is(h1,h2,h3) { line-height: 1.35; font-weight: var(--hw) }
+.sj-html table { border-collapse: collapse } .sj-html :is(td, th) { border-bottom: 1px solid var(--line); padding: .4em .8em }
+
+/* —— 源码模式 —— */
+.sj-source .cm-content { font-family: var(--mono); font-size: .9em; line-height: 1.8 } .m-h { font-weight: 600 } .m-url { color: var(--ink-3) } .m-q { color: var(--ink-2) }
+
+/* —— 大纲 —— */
+#outline { width: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; font: 13px/1.5 var(--sans); color: var(--ink-3); transition: width .22s cubic-bezier(.3, .7, .2, 1); user-select: none; cursor: default }
+.sj-outline #outline { width: 232px } .sj-outline .cm-editor .cm-content { padding-left: 52px }
+#outline ol { list-style: none; margin: 0; padding: 26px 8px 20px 26px; overflow: auto; flex: 1; width: 232px; scrollbar-width: none }
+#outline a { display: block; position: relative; padding: 4px 8px 4px calc(var(--d) * 13px + 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; transition: color .15s }
+#outline a:hover { color: var(--ink) } #outline a.sj-cur { color: var(--ink); font-weight: 500 }
+#outline a.sj-cur::before { content: ""; position: absolute; left: calc(var(--d) * 13px - 10px); top: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--cinnabar) }
+#outline ol li { position: relative } #outline ol a { margin-left: -14px; padding-left: calc(var(--d) * 13px + 16px) } #outline ol a.sj-cur::before { left: calc(var(--d) * 13px + 3px) }
+#outline p { display: none; position: absolute; margin: 30px 26px; color: var(--ink-4) } #outline.sj-none p { display: block }
+#outline footer { width: 232px; padding: 10px 26px 18px; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap }
+#outline code { font-family: var(--mono); font-size: .92em }
+
+/* —— 查找 —— */
+.cm-editor .cm-panels { position: absolute; top: 6px; right: 20px; left: auto; width: 350px; z-index: 20; background: none; border: 0; color: inherit }
+.sj-find { background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border-radius: 12px; box-shadow: 0 0 0 .5px var(--ink-4), 0 10px 30px -8px rgba(20, 40, 45, .22); padding: 6px; font: 13px/1 var(--sans) }
+.sj-find-row { display: flex; align-items: center; gap: 2px; height: 28px } .sj-rep { display: none; border-top: 1px solid var(--line); margin-top: 5px; padding-top: 5px; height: 34px } .sj-replacing .sj-rep { display: flex }
+.sj-find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--ink); padding: 0 8px; height: 100%; caret-color: var(--cinnabar) } .sj-find input::placeholder { color: var(--ink-4) }
+.sj-count { font-size: 11.5px; color: var(--ink-3); padding: 0 6px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.sj-find button { font: 12px/1 var(--sans); min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 7px; background: none; color: var(--ink-3); cursor: default } .sj-find button:hover { background: var(--wash); color: var(--ink) } .sj-find button.sj-on { color: var(--cinnabar) }
+.sj-chev::before { content: ""; display: block; width: 6px; height: 6px; margin: -3px auto 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) } .sj-up::before { margin-top: 3px; transform: rotate(-135deg) }
+.sj-x { position: relative } .sj-x::before, .sj-x::after { content: ""; position: absolute; left: 7px; top: 12px; width: 12px; height: 1.5px; background: currentColor; transform: rotate(45deg) } .sj-x::after { transform: rotate(-45deg) }
+.cm-editor .cm-searchMatch { background: var(--marker); border-radius: 2px } .cm-editor .cm-searchMatch-selected { background: var(--cinnabar-soft) }
+.cm-editor .cm-selectionMatch { background: none }
+@media (max-width: 720px) { .cm-editor .cm-content { padding-left: 48px; padding-right: 48px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
